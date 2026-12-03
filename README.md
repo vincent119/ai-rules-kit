@@ -199,6 +199,7 @@ flowchart LR
 
 | Skill ID | 說明 |
 |----------|------|
+| `productivity/knowledge-wiki` | 通用 Markdown Wiki：來源匯入、引用問答、唯讀稽核與授權修復，支援既有筆記結構。 |
 | `productivity/meeting-transcriber` | 會議錄音轉會議紀要。 |
 
 ### Language
