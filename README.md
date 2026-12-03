@@ -9,6 +9,7 @@
 - [支援的 IDE](#支援的-ide)
 - [語言規範](#語言規範)
 - [Skills 清單](#skills-清單)
+- [通用 Wiki 技能](#通用-wiki-技能)
 - [CLI 參考](#cli-參考)
 - [貢獻](#貢獻)
 
@@ -208,6 +209,44 @@ flowchart LR
 |----------|------|
 | `language/english-tutor` | 以繁體中文教學與分析英文字詞、句型、文法、語感和表達差異。 |
 
+## 通用 Wiki 技能
+
+`knowledge-wiki` 將指定來源整理成可追溯的 Markdown 知識頁，支援既有 Obsidian 分類與附件。不要求搬移舊筆記、全面補 metadata，或建立全域索引與 log。
+
+在目標專案安裝：
+
+```bash
+npx --yes @vincent119/ai-rules-kit@1.5.0 --codex --skills productivity/knowledge-wiki
+```
+
+Codex 專案安裝位置為 `.codex/skills/productivity/knowledge-wiki/`。安裝完成後，向 agent 指定 Wiki 根目錄與操作，例如：
+
+```text
+使用 knowledge-wiki，依我指定的 Wiki 回答問題，只讀不要寫入。
+使用 knowledge-wiki，把我提供的來源整理到指定 Wiki，沿用現有分類。
+使用 knowledge-wiki，稽核指定 Wiki 的連結與來源，只回報問題。
+```
+
+| 操作 | 用途 | 寫入邊界 |
+| --- | --- | --- |
+| Initialize | 明確建立已指定的 Wiki | 只補缺少的必要結構 |
+| Ingest | 匯入來源或保存已確認知識 | 來源、相關頁及已配置的索引／log |
+| Query | 根據 Wiki 引用問答 | 唯讀，不記 log |
+| Audit | 檢查連結、來源與知識品質 | 唯讀，不自動修復 |
+| Repair | 修復已確認的結構問題 | 明確授權的連結與索引，不改寫事實或刪頁 |
+
+例如既有庫以 `Notion/` 放知識、`Resource/` 放附件，可沿用原結構；未來匯入新來源時才建立選定的來源層。實際目錄依使用者與專案約定，技能安裝目錄不存放私人知識內容。
+
+若要單獨執行唯讀結構檢查，在安裝技能的專案中執行，將 `/path/to/wiki` 換成實際位置；`Notion` 也應換成該庫的知識目錄：
+
+```bash
+node .codex/skills/productivity/knowledge-wiki/scripts/lint_wiki.js /path/to/wiki --pages-dir Notion --json
+```
+
+來源、附件、索引與 log 參數依實際配置選用，見[維護指引](skills/productivity/knowledge-wiki/references/maintenance.md)。退出碼 `0` 表示無結構錯誤，`1` 表示有錯誤或未支援語法待審，`2` 表示輸入／存取失敗；工具不驗證事實正確性，也不驗證 Mermaid 渲染。
+
+新知識頁包含摘要與核心知識，其餘章節按需裁減。架構圖、流程圖、時序圖與狀態圖需有來源依據，設計提案須明列假設，詳見[圖解指引](skills/productivity/knowledge-wiki/references/diagrams.md)。
+
 ## CLI 參考
 
 基本格式：
@@ -257,6 +296,12 @@ npx --yes @vincent119/ai-rules-kit --codex --global --skills
 ```
 
 更新既有安裝時，重新執行原本使用的目標與元件選項即可。CLI 會覆寫本次複製的同名檔案，但不會自動刪除來源已移除的舊檔案；若曾手動修改安裝結果，請先透過版本控制或備份保留變更。
+
+若目前就在本 repository 原始碼目錄，直接執行本地入口可避免 `npx` 選到同名本地套件而找不到指令：
+
+```bash
+node cli/install.js --codex --skills productivity/knowledge-wiki --dry-run
+```
 
 ## Skill ID 與目的端路徑
 
