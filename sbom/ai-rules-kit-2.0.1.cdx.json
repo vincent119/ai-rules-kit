@@ -1,0 +1,66 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:8d7bd627-a1cd-49d6-a0b7-248f4efb2a74",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T10:36:04.280Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "10.9.8"
+      }
+    ],
+    "component": {
+      "bom-ref": "@vincent119/ai-rules-kit@2.0.1",
+      "type": "library",
+      "name": "ai-rules-kit",
+      "version": "2.0.1",
+      "scope": "required",
+      "author": "vincent119",
+      "description": "AI coding rules and skills installer for Copilot, Cursor, Claude Code, Codex, Kiro, Antigravity",
+      "purl": "pkg:npm/%40vincent119/ai-rules-kit@2.0.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": ""
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/vincent119/ai-rules-kit.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/vincent119/ai-rules-kit#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/vincent119/ai-rules-kit/issues"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "@vincent119/ai-rules-kit@2.0.1",
+      "dependsOn": []
+    }
+  ]
+}

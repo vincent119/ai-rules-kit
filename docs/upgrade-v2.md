@@ -1,6 +1,6 @@
-# 從 v1.x 升級至 v2.0.0
+# 從 v1.x 升級至 v2.0.1
 
-先在一個專案試行。記下原版本、工作目錄、工具旗標、安裝層級和選取清單。將自訂規則、技能、入口、舊設定及腳本備份到安裝目標之外。使用者層與專案層要分開處理。平台與模型限制見[發布說明](releases/v2.0.0.md)。
+先在一個專案試行。記下原版本、工作目錄、工具旗標、安裝層級和選取清單。將自訂規則、技能、入口、舊設定及腳本備份到安裝目標之外。使用者層與專案層要分開處理。平台與模型限制見[發布說明](releases/v2.0.1.md)。
 
 ## 1. 停用舊 Hook
 
@@ -24,7 +24,7 @@
 以下以 Codex 專案層 Go 規則為例，仍會包含必要的共用入口。請在目標專案根目錄執行。
 
 ```sh
-npx --yes @vincent119/ai-rules-kit@2.0.0 --codex --rules --lang go --dry-run
+npx --yes @vincent119/ai-rules-kit@2.0.1 --codex --rules --lang go --dry-run
 ```
 
 - 缺檔會列為建立，相同內容略過。若 `AGENTS.md`、`CLAUDE.md`、技能附件或其他目標內容不同，預檢會整批拒絕，不寫入其他缺檔。
@@ -34,7 +34,7 @@ npx --yes @vincent119/ai-rules-kit@2.0.0 --codex --rules --lang go --dry-run
 預覽無誤後才執行同一命令並移除 `--dry-run`。
 
 ```sh
-npx --yes @vincent119/ai-rules-kit@2.0.0 --codex --rules --lang go
+npx --yes @vincent119/ai-rules-kit@2.0.1 --codex --rules --lang go
 ```
 
 核對落點，再跑一次預覽。相同內容應略過。若需要人工合併自訂內容，保留差異紀錄，之後重裝仍可能遇到衝突。
