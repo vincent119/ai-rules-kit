@@ -19,7 +19,9 @@ function writeSkill(root, id, extraFiles = {}) {
 }
 
 function createFixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-rules-kit-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-rules-kit-'));
+  const root = path.join(base, 'package');
+  fs.mkdirSync(root);
   fs.mkdirSync(path.join(root, 'source'));
   fs.cpSync(path.join(PROJECT_ROOT, 'cli'), path.join(root, 'cli'), { recursive: true });
   writeSkill(root, 'documentation/readme', { 'references/checklist.md': 'checklist' });
@@ -53,7 +55,7 @@ test('遞迴列出 canonical ID，忽略分類目錄', () => {
 
 test('Codex 保留巢狀 skill 目錄', () => {
   const root = createFixture();
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const result = run(root, target, ['--codex', '--skills', 'documentation/readme', '--dry-run']);
 
@@ -63,7 +65,7 @@ test('Codex 保留巢狀 skill 目錄', () => {
 
 test('扁平化 Adapter 使用完整 canonical ID', () => {
   const root = createFixture();
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const result = run(root, target, ['--kiro', '--skills', 'documentation/readme', '--dry-run']);
 
@@ -73,7 +75,7 @@ test('扁平化 Adapter 使用完整 canonical ID', () => {
 
 test('唯一短名稱可選取，歧義短名稱會被拒絕', () => {
   const root = createFixture();
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const unique = run(root, target, ['--codex', '--skills', 'grpc', '--dry-run']);
   const ambiguous = run(root, target, ['--codex', '--skills', 'api', '--dry-run']);
@@ -89,7 +91,7 @@ test('唯一短名稱可選取，歧義短名稱會被拒絕', () => {
 test('舊有公開 skill ID 仍可選取搬遷後的 skill', () => {
   const root = createFixture();
   writeSkill(root, 'infrastructure/aws/eks-ami');
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const result = run(root, target, ['--codex', '--skills', 'aws-eks-ami', '--dry-run']);
 
@@ -99,7 +101,7 @@ test('舊有公開 skill ID 仍可選取搬遷後的 skill', () => {
 
 test('一層 skill 與附帶資源會完整複製', () => {
   const root = createFixture();
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const nested = run(root, target, ['--codex', '--skills', 'documentation/readme']);
   const flat = run(root, target, ['--codex', '--skills', 'sdd-skill']);
@@ -115,7 +117,7 @@ test('一層 skill 與附帶資源會完整複製', () => {
 
 test('扁平化輸出名稱衝突時不寫入任何 skill', () => {
   const root = createFixture();
-  const target = path.join(root, 'target');
+  const target = path.join(root, '..', 'target');
   fs.mkdirSync(target);
   const result = run(root, target, ['--kiro', '--skills', 'conflict/alpha-beta,conflict-alpha/beta']);
 
