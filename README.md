@@ -1,14 +1,15 @@
 # ai-rules-kit
 
-將一套可版本控制的 AI 開發規範、領域 skills 與支援 hooks，安裝到團隊使用的 AI IDE。
+將一套可版本控制的 AI 開發規範與領域 skills，安裝到團隊使用的 AI IDE。
 
-本專案把 `skills/` 視為依領域分類的來源；安裝器會依目標 IDE 的能力，產生相容的規則、skill 與 hook。來源結構不需要為任何單一工具妥協。
+本專案把 `skills/` 視為依領域分類的來源；安裝器會依目標 IDE 的能力，產生相容的規則與技能。來源結構不需要為任何單一工具妥協。
 
 - [快速開始](#快速開始)
 - [系統需求](#系統需求)
 - [支援的 IDE](#支援的-ide)
 - [語言規範](#語言規範)
 - [Skills 清單](#skills-清單)
+- [Engineering Mode](#engineering-mode)
 - [通用 Wiki 技能](#通用-wiki-技能)
 - [CLI 參考](#cli-參考)
 - [貢獻](#貢獻)
@@ -43,7 +44,7 @@ Codex 會保留來源的分類路徑，例如：
 npx --yes @vincent119/ai-rules-kit --kiro
 ```
 
-這會安裝 Kiro 的 rules、skills 與 hooks；其 skills 目的端會使用扁平名稱。
+這會安裝 Kiro 的 rules 與 skills；其 skills 目的端會使用扁平名稱。
 
 ## 系統需求
 
@@ -67,26 +68,27 @@ flowchart LR
     Source[skills/\n分類來源] --> Installer[ai-rules-kit CLI]
     Installer --> Codex[Codex\n保留巢狀路徑]
     Installer --> Flat[Copilot · Kiro · Antigravity\n扁平化技能名稱]
-    Installer --> Components[Rules 與支援的 Hooks]
+    Installer --> Components[Rules]
 ```
 
 例如 `programming/go/go-grpc` 是來源 skill 的 canonical ID。安裝到 Codex 時仍使用此層級；安裝到需要單層目的端的 IDE 時則會成為 `programming-go-go-grpc`。因此新增工具或改變工具限制時，只需調整安裝器的 adapter，不必重組來源 repository。
 
 ## 支援的 IDE
 
-| IDE | 旗標 | Rules | Skills | Hooks |
-| --- | --- | --- | --- | --- |
-| GitHub Copilot（VS Code） | `--copilot`、`--vscode` | 支援 | 支援 | 不支援 |
-| Cursor | `--cursor` | 支援 | 不支援 | 不支援 |
-| Claude Code | `--claude` | 支援 | 不支援 | 支援 |
-| Codex | `--codex` | 支援 | 支援 | 不支援 |
-| Kiro | `--kiro` | 支援 | 支援 | 支援 |
-| Antigravity | `--antigravity` | 支援 | 支援 | 不支援 |
+| IDE | 旗標 | Rules | Skills |
+| --- | --- | --- | --- |
+| GitHub Copilot（VS Code） | `--copilot`、`--vscode` | 支援 | 支援 |
+| Cursor | `--cursor` | 支援 | 不支援 |
+| Claude Code | `--claude` | 支援 | 不支援 |
+| Codex | `--codex` | 支援 | 支援 |
+| Kiro | `--kiro` | 支援 | 支援 |
+| Antigravity | `--antigravity` | 支援 | 支援 |
 
-未指定元件旗標時，CLI 會安裝該 IDE 支援的全部元件。指定 `--rules`、`--skills` 或 `--hooks` 後，則只安裝明確指定且該 IDE 支援的元件。
+未指定元件旗標時，CLI 會安裝該 IDE 支援的全部元件。指定 `--rules` 或 `--skills` 後，則只安裝明確指定且該 IDE 支援的元件。
 
 ## 語言規範
 
+<!-- generated:languages:start -->
 | 語言 | 規範檔案 | 適用檔案類型 |
 |------|---------|-------------|
 | `go` | `go-core-minimal.md` / `go-core-extended.md` | `*.go`, `go.mod`, `go.sum` |
@@ -98,6 +100,7 @@ flowchart LR
 | `yaml` | `yaml.md` | `*.yaml`, `*.yml` |
 | `helm` | `helm.md` | `Chart.yaml`, `values.yaml`, `templates/**/*.yaml` |
 | `pulumi` | `pulumi.md` | `Pulumi.yaml`, `Pulumi.*.yaml` |
+<!-- generated:languages:end -->
 
 額外規範
 
@@ -106,8 +109,29 @@ flowchart LR
 | Commit | `--extras commit` | 提供 Conventional Commits 與提交前檢查原則。 |
 | Pull Request | `--extras pr` | 提供 PR 描述、審查與合併前檢查原則。 |
 
+## Engineering Mode
+
+用同一個技能處理既有 SDD 任務。以下是含本技能的原始碼版本用法，已發布的 1.5.0 不含此技能。在目標專案根目錄選裝，將路徑換成可信來源的實際位置。
+
+```bash
+node /path/to/ai-rules-kit/cli/install.js --codex --skills engineering/agent-development/engineering-mode
+```
+
+工具發現技能後，在對話中指定規格相對目錄及完整任務 ID。以下為各自獨立的示例，假設已獲准讀取 `docs-guide`。
+
+|用途|對話範例|
+|---|---|
+|只核對任務| `$engineering-mode docs-guide T01` |
+|預設 Lite| `$engineering-mode docs-guide T01` 授權執行 T01，只修正 README.md 的重複主標題並驗證。|
+|明選 Standard| `$engineering-mode docs-guide T01 Standard` 授權執行 T01，只修正 README.md 的重複主標題並驗證，並授權本輪原生委派 Developer 與獨立 QA。|
+
+也可用自然語言指定相同內容。預期回報包含模式、對應的驗收條件、實際差異、證據、未驗項及下一步。詳見[入口與範例](skills/engineering/agent-development/engineering-mode/SKILL.md)。
+
+Lite 由單一執行者處理，不要求另裝技能。叫用或選模式不代表授權執行或委派。非法模式會停止。Standard 需要宿主支援原生委派、可核實的不同身分與單一寫入者，缺授權或回執時停寫，不自動降級。兩種模式沿用原驗收等級，技能本身不提供隔離、寫入鎖或發布權限。
+
 ## Skills 清單
 
+<!-- generated:skills:start -->
 ### Documentation
 
 | Skill ID | 說明 |
@@ -170,7 +194,8 @@ flowchart LR
 
 | Skill ID | 說明 |
 |----------|------|
-| `engineering/agent-development/sdd-skill` | SDD 規劃、任務追蹤、狀態摘要、完成證據檢查與規格歸檔；支援專案指定的外部 workspace。 |
+| `engineering/agent-development/engineering-mode` | 明確叫用後依既有 SDD 核對任務、驗證與證據。 |
+| `engineering/agent-development/sdd-skill` | SDD（Spec Driven Development）工作流程。 |
 | `engineering/agent-development/skill-creator` | Guide for creating effective skills. |
 | `engineering/code-quality/dev-code-reviewer` | 自動化程式碼審查完整流程。 |
 | `engineering/code-quality/dev-refactoring-catalog` | 程式碼重構目錄。 |
@@ -200,14 +225,15 @@ flowchart LR
 
 | Skill ID | 說明 |
 |----------|------|
-| `productivity/knowledge-wiki` | 通用 Markdown Wiki：來源匯入、引用問答、唯讀稽核與授權修復，支援既有筆記結構。 |
+| `productivity/knowledge-wiki` | 建立或維護使用者指定的 Markdown Wiki；用於匯入來源、整理跨頁知識、依 Wiki 引用問答、唯讀稽核及授權修復。 |
 | `productivity/meeting-transcriber` | 會議錄音轉會議紀要。 |
 
 ### Language
 
 | Skill ID | 說明 |
 |----------|------|
-| `language/english-tutor` | 以繁體中文教學與分析英文字詞、句型、文法、語感和表達差異。 |
+| `language/english-tutor` | 以繁體中文教學與分析英文字詞、片語、句型、完整句、文法、語感、表達差異、英文修正與知識筆記；僅在使用者有明確英語學習、分析、修正或知識整理意圖時使用。 |
+<!-- generated:skills:end -->
 
 ## 通用 Wiki 技能
 
@@ -260,13 +286,12 @@ npx @vincent119/ai-rules-kit --<ide> [選項]
 | `--copilot`、`--vscode`、`--cursor`、`--claude`、`--codex`、`--kiro`、`--antigravity` | 選擇目標 IDE。 |
 | `--rules` | 只安裝 rules。 |
 | `--skills [ids]` | 安裝全部 skills；提供以逗號分隔的 canonical ID 時，僅安裝指定 skills。 |
-| `--hooks` | 只安裝目標 IDE 支援的 hooks。 |
 | `--all` | 安裝目標 IDE 支援的全部元件。 |
-| `--global` | 安裝到使用者層級；global 安裝不包含 hooks。 |
+| `--global` | 安裝到使用者層級。 |
 | `--lang <名稱>` | 指定語言規範，可用逗號分隔多個名稱。 |
 | `--mode <minimal\|extended>` | 選擇語言規範模式。 |
 | `--extras <commit,pr>` | 加入額外規範。 |
-| `--dry-run` | 列出預計建立或覆寫的檔案，不寫入磁碟。 |
+| `--dry-run` | 列出預計建立或略過的檔案，不寫入磁碟。 |
 | `--help`、`-h` | 顯示完整說明。 |
 
 使用 `--skills list` 可列出目前可安裝的 skill canonical ID：
@@ -295,7 +320,7 @@ npx --yes @vincent119/ai-rules-kit --codex --skills "documentation/readme,fronte
 npx --yes @vincent119/ai-rules-kit --codex --global --skills
 ```
 
-更新既有安裝時，重新執行原本使用的目標與元件選項即可。CLI 會覆寫本次複製的同名檔案，但不會自動刪除來源已移除的舊檔案；若曾手動修改安裝結果，請先透過版本控制或備份保留變更。
+更新前請以相同選項加上 `--dry-run` 預覽。包含 `AGENTS.md`、`CLAUDE.md` 在內，缺檔才建立，相同內容略過，差異整批拒絕。依衝突清單將自訂內容備份至目標外，人工比對後移出衝突檔或縮小選取，再預覽及重試。執行中失敗即停，請核對已建立項目與殘件，不會自動回復或清除舊檔。
 
 若目前就在本 repository 原始碼目錄，直接執行本地入口可避免 `npx` 選到同名本地套件而找不到指令：
 
@@ -326,37 +351,24 @@ skills/documentation/readme/SKILL.md
 | 範圍 | 用法 | 適用情境 |
 | --- | --- | --- |
 | 專案層級 | 預設 | 在目前工作目錄建立 IDE 對應的設定目錄，適合提交給團隊共同使用。 |
-| 使用者層級 | `--global` | 安裝到使用者設定目錄，適合個人預設；不安裝 hooks。 |
+| 使用者層級 | `--global` | 安裝到使用者設定目錄，適合個人預設。 |
 
 ## Rules 模式
 
 `minimal` 是 GitHub Copilot、Claude Code 與 Codex 的預設模式；其餘 IDE 預設為 `extended`。目前兩種模式僅影響 Go 規範的內容範圍，其他語言規範相同。
 
-## Hooks
+## 舊版 Hook 遷移
 
-目前提供 `update-readme` hook，支援 Kiro 與 Claude Code。當 skill 或來源規範變更時，它會更新本 README 的語言規範與 skills 清單，避免手動清單與實際內容漂移。
+v2 安裝器不再分發或啟用 README 維護工具。單用或混用 `--hooks` 都會在安裝前退出，退出碼為 1。升級不會停用、清理或更新既有引用。
 
-```bash
-# Kiro
-npx --yes @vincent119/ai-rules-kit --kiro --hooks
-
-# Claude Code
-npx --yes @vincent119/ai-rules-kit --claude --hooks
-```
+1. 暫停相關自動化，備份自訂設定及腳本。共用、改名或來源不明時保留原件，先請維護者核對。
+2. Claude Code 使用者檢查 `.claude/settings.json` 的 `PostToolUse`／`Write`，只停用指向 `.claude/hooks/update-readme/script/update-readme.js` 的處理器，保留同群組其他設定。
+3. Kiro 使用者分別停用 `.kiro/hooks/update-readme.kiro.hook` 和 `.kiro/agents/update-readme.json` 的對應事件。確認所有引用均已停用，再人工決定是否清理 `.kiro/hooks/update-readme/` 或 Claude 的舊腳本。
+4. 原先只安裝 Hook 的工作請取消整個步驟。只刪掉旗標可能變成預設全裝。仍需規則或技能時，明選支援的元件，先加 `--dry-run` 核對路徑，再安裝並重新預覽。遇到問題先保持停用，核對備份後人工恢復自訂內容。
 
 ## 貢獻
 
-新增或調整規範前，請維持來源目錄的領域分類：rules 放在 `source/`，skills 放在 `skills/<領域>/<skill>/SKILL.md`。README 是入口文件；較長的流程、架構或操作說明應建立為獨立技術文件，再由 README 連結。
-
-提交前執行：
-
-```bash
-npm test
-node hooks/update-readme/script/update-readme.js
-git diff --check
-```
-
-第二個指令會依目前來源重新產生本文件的語言規範與 skills 清單。
+規則放在 `source/`，技能放在 `skills/<領域>/<skill>/SKILL.md`。本庫維護者可依原始碼倉庫的 `tools/README.md` 更新生成區段。
 
 ## 版本與授權
 

@@ -1,13 +1,7 @@
-#!/usr/bin/env node
-/**
- * 自動更新 README.md 的「語言規範」表格與「Skills 清單」區段
- * 觸發時機：source/*.md 或 skills 下任意層的 SKILL.md 被修改後
- */
-
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = process.cwd();
+const ROOT = path.resolve(__dirname, '..');
 const README = path.join(ROOT, 'README.md');
 
 // ─── 語言規範設定（與 install.js LANG_CONFIG 同步）───
@@ -33,14 +27,15 @@ const SKILL_GROUPS = {
   design: 'Design',
   business: 'Business',
   productivity: 'Productivity',
+  language: 'Language',
 };
-const GROUP_ORDER = ['Documentation', 'Programming', 'Frontend', 'Infrastructure', 'Engineering', 'Design', 'Business', 'Productivity', '通用'];
+const GROUP_ORDER = ['Documentation', 'Programming', 'Frontend', 'Infrastructure', 'Engineering', 'Design', 'Business', 'Productivity', 'Language', '通用'];
 
 // ─── 讀取 SKILL.md 的 name 與 description ───
 function parseSkillMd(skillDir, id) {
   const fp = path.join(skillDir, 'SKILL.md');
-  if (!fs.existsSync(fp)) return null;
-  const content = fs.readFileSync(fp, 'utf8');
+  checkFile(fp);
+  const content = fs.readFileSync(fp, 'utf8').replace(/\r\n/g, '\n');
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
   if (!fmMatch) return null;
   const fm = fmMatch[1];
@@ -87,10 +82,12 @@ function discoverSkills(skillsDir) {
 
   function visit(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
+    if (entries.some(entry => entry.isSymbolicLink())) throw new Error('技能來源不可含連結');
     if (entries.some(entry => entry.isFile() && entry.name === 'SKILL.md')) {
       const id = path.relative(skillsDir, dir).split(path.sep).join('/');
       const skill = parseSkillMd(dir, id);
-      if (skill) skills.push(skill);
+      if (!skill) throw new Error('技能缺少有效的標頭');
+      skills.push(skill);
       return;
     }
     for (const entry of entries) {
@@ -98,7 +95,9 @@ function discoverSkills(skillsDir) {
     }
   }
 
+  if (!fs.lstatSync(skillsDir).isDirectory()) throw new Error('無效的技能根目錄');
   visit(skillsDir);
+  if (!skills.length) throw new Error('找不到技能');
   return skills.sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -138,28 +137,69 @@ function buildSkillsSection() {
   return lines.join('\n').trimEnd();
 }
 
-// ─── 更新 README 區段（marker 之間的內容）───
-function updateSection(content, startMarker, endMarker, newBody) {
-  const start = content.indexOf(startMarker);
-  const end = content.indexOf(endMarker, start);
-  if (start === -1 || end === -1) return content;
-  return content.slice(0, start + startMarker.length) + '\n\n' + newBody + '\n\n' + content.slice(end);
+function checkFile(file) {
+  const stat = fs.lstatSync(file, { bigint: true });
+  if (!stat.isFile() || stat.nlink !== 1n) throw new Error('來源或目標必須是獨立的一般檔案');
+  return stat;
 }
 
-// ─── Main ───
+// 只認獨立標記行，不能以相似標題推斷手寫內容的邊界。
+function render(text) {
+  const tags = ['languages:start', 'languages:end', 'skills:start', 'skills:end'];
+  const markers = Array.from(text.matchAll(/^<!-- generated:([^\r\n]+) -->(\r?\n|$)/gm));
+  if (markers.length !== tags.length || markers.some((m, i) => m[1] !== tags[i])) {
+    throw new Error('生成標記缺漏、重複或順序錯誤');
+  }
+  const [a, b, c, d] = markers;
+  function block(start, body) {
+    if (body.includes('<!-- generated:')) throw new Error('生成內容含保留標記');
+    return (body + '\n').replace(/\n/g, start[2]);
+  }
+  return text.slice(0, a.index + a[0].length) + block(a, buildLangTable())
+    + text.slice(b.index, c.index + c[0].length) + block(c, buildSkillsSection())
+    + text.slice(d.index);
+}
+
 function main() {
-  let readme = fs.readFileSync(README, 'utf8');
+  if (process.cwd() !== ROOT || !fs.lstatSync(path.join(ROOT, 'source')).isDirectory()) {
+    throw new Error('請從可信的 ai-rules-kit 根目錄執行');
+  }
+  const manifest = path.join(ROOT, 'package.json');
+  checkFile(manifest);
+  if (JSON.parse(fs.readFileSync(manifest, 'utf8')).name !== '@vincent119/ai-rules-kit') {
+    throw new Error('套件識別不符');
+  }
+  for (const { files } of Object.values(LANG_CONFIG)) {
+    for (const name of files.matchAll(/`([^`]+)`/g)) checkFile(path.join(ROOT, 'source', name[1]));
+  }
+  const original = checkFile(README);
+  const bytes = fs.readFileSync(README);
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text).equals(bytes)) throw new Error('README 必須是有效的 UTF-8');
+  const next = render(text);
+  if (next === text) return;
 
-  // 更新語言規範表格（## 語言規範 到 額外規範 之前）
-  readme = updateSection(readme, '## 語言規範', '額外規範', buildLangTable());
-
-  // 更新 Skills 清單（## Skills 清單 到 ## CLI 參考）
-  readme = updateSection(readme, '## Skills 清單', '## CLI 參考', buildSkillsSection());
-
-  fs.writeFileSync(README, readme, 'utf8');
-
-  const skillCount = discoverSkills(path.join(ROOT, 'skills')).length;
-  console.log(`README 已更新：${Object.keys(LANG_CONFIG).length} 種語言規範，${skillCount} 個 Skills`);
+  // 先完成兩區，再於同一目錄發布，避免短寫破壞原件。
+  const temp = path.join(ROOT, '.README-' + require('crypto').randomBytes(12).toString('hex'));
+  const fd = fs.openSync(temp, 'wx', Number(original.mode & 0o777n));
+  try {
+    try {
+      fs.writeFileSync(fd, next);
+    } finally {
+      fs.closeSync(fd);
+    }
+    const current = checkFile(README);
+    if (['dev', 'ino', 'ctimeNs', 'mtimeNs'].some(k => original[k] !== current[k])
+        || !bytes.equals(fs.readFileSync(README))) throw new Error('README 已變更，請重新確認');
+    fs.renameSync(temp, README);
+  } finally {
+    if (fs.existsSync(temp)) fs.unlinkSync(temp);
+  }
 }
 
-main();
+try {
+  main();
+} catch (err) {
+  console.error('README 更新失敗：' + err.message);
+  process.exitCode = 1;
+}
