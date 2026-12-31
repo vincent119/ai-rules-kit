@@ -111,11 +111,24 @@ flowchart LR
 
 ## Engineering Mode
 
-用同一個技能處理既有 SDD 任務。以下是含本技能的原始碼版本用法，已發布的 1.5.0 不含此技能。在目標專案根目錄選裝，將路徑換成可信來源的實際位置。
+### Profiles 選裝組合
+
+在目標專案根目錄選一組預覽。確認落點後移除 `--dry-run` 安裝；若要安裝到使用者層級，預覽和安裝都加上 `--global`。組合名稱只供閱讀，請將完整 ID 清單傳給 `--skills`。選裝不會啟動任務或授權委派。
 
 ```bash
-node /path/to/ai-rules-kit/cli/install.js --codex --skills engineering/agent-development/engineering-mode
+# core：單裝 Engineering Mode
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode" --dry-run
+
+# go：加上 Go 進階測試及 API 設計
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode,programming/go/go-testing-advanced,programming/go/go-api-design" --dry-run
+
+# sre：加上根因分析及事故復盤
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode,infrastructure/sre/sre-rca-methodology,infrastructure/sre/sre-incident-postmortem" --dry-run
 ```
+
+Codex 保留目錄層級。改用 `--copilot`、`--kiro` 或 `--antigravity` 時，安裝器會將完整 ID 轉成扁平目錄名。Cursor 與 Claude Code 不支援此安裝器的 Skills 選裝，會警告並略過。既有舊 ID 仍可使用；只給 `--skills` 而不列 ID 會安裝全部技能。
+
+### 叫用方式
 
 工具發現技能後，在對話中指定規格相對目錄及完整任務 ID。以下為各自獨立的示例，假設已獲准讀取 `docs-guide`。
 

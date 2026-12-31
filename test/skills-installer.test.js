@@ -125,3 +125,62 @@ test('扁平化輸出名稱衝突時不寫入任何 skill', () => {
   assert.match(result.stdout, /Skill 輸出目錄衝突/);
   assert.ok(!fs.existsSync(path.join(target, '.kiro', 'skills')));
 });
+
+const core = 'engineering/agent-development/engineering-mode';
+const profiles = {
+  core: [core],
+  go: [core, 'programming/go/go-testing-advanced', 'programming/go/go-api-design'],
+  sre: [core, 'infrastructure/sre/sre-rca-methodology', 'infrastructure/sre/sre-incident-postmortem'],
+};
+
+function profilePreview(t, tool, ids) {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'profiles-'));
+  t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+  const result = run(PROJECT_ROOT, target,
+    ['--' + tool, '--skills', ...(ids ? [ids.join(',')] : []), '--dry-run'],
+    { env: { ...process.env, HOME: target, USERPROFILE: target } });
+  assert.deepStrictEqual(fs.readdirSync(target), []);
+  return result;
+}
+
+test('README Profiles 的完整 ID 與 Codex 預覽集合一致', t => {
+  const readme = fs.readFileSync(path.join(PROJECT_ROOT, 'README.md'), 'utf8');
+  for (const [name, ids] of Object.entries(profiles)) {
+    const example = readme.split('# ' + name + '：')[1]?.split('\n')[1];
+    assert.strictEqual(example, 'npx --yes @vincent119/ai-rules-kit --codex --skills "' + ids.join(',') + '" --dry-run');
+    const result = profilePreview(t, 'codex', ids);
+    assert.strictEqual(result.status, 0, result.stderr);
+    const output = result.stdout.replace(/\\/g, '/');
+    const selected = Array.from(output.matchAll(/\.codex\/skills\/(.+?)\/SKILL\.md/g), match => match[1]);
+    assert.deepStrictEqual(selected.sort(), [...ids].sort());
+    assert.ok(output.includes(core + '/references/standard.md'));
+  }
+});
+
+test('Profiles 沿用扁平落點及不支援工具的略過行為', t => {
+  for (const [tool, dir] of [['copilot', '.github'], ['kiro', '.kiro'], ['antigravity', '.agent']]) {
+    const result = profilePreview(t, tool, profiles.go);
+    assert.strictEqual(result.status, 0, result.stderr);
+    for (const id of profiles.go) {
+      assert.ok(result.stdout.includes(path.join(dir, 'skills', id.split('/').join('-'), 'SKILL.md')));
+    }
+  }
+  for (const tool of ['cursor', 'claude']) {
+    const result = profilePreview(t, tool, profiles.core);
+    assert.strictEqual(result.status, 0);
+    assert.match(result.stderr, /略過不支援項目 skills/);
+    assert.doesNotMatch(result.stdout, /SKILL\.md/);
+  }
+});
+
+test('全裝涵蓋三組及組外技能，混入不存在的 ID 拒絕整批', t => {
+  const all = profilePreview(t, 'codex');
+  assert.strictEqual(all.status, 0, all.stderr);
+  for (const id of [...profiles.go, ...profiles.sre, 'documentation/readme']) {
+    assert.ok(all.stdout.includes(path.join('.codex', 'skills', id, 'SKILL.md')));
+  }
+  const invalid = profilePreview(t, 'codex', [core, 'missing/unknown']);
+  assert.strictEqual(invalid.status, 1);
+  assert.match(invalid.stdout + invalid.stderr, /missing\/unknown/);
+  assert.doesNotMatch(invalid.stdout, /SKILL\.md/);
+});
