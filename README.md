@@ -142,6 +142,12 @@ Codex 保留目錄層級。改用 `--copilot`、`--kiro` 或 `--antigravity` 時
 
 Lite 由單一執行者處理，不要求另裝技能。叫用或選模式不代表授權執行或委派。非法模式會停止。Standard 需要宿主支援原生委派、可核實的不同身分與單一寫入者，缺授權或回執時停寫，不自動降級。兩種模式沿用原驗收等級，技能本身不提供隔離、寫入鎖或發布權限。
 
+### 專案驗證與防復發
+
+例如「`$engineering-mode parser T02` 只列出這次修復需要的測試、Lint 和 Build，先不執行」。技能會依專案規範及指令定義說明選取理由。取得授權後先驗受影響測試，再補必要回歸。沒有相關影響時可略過完整建置或效能測試，但專案強制項目與明確要求仍須保留。
+
+修復前後使用同一反例，核對實際命中與斷言。重複問題優先補測，已有等效規則就引用；規則衝突或疑似過時時，依[專案驗證指引](skills/engineering/agent-development/engineering-mode/references/verification.md)處理，不自動改規則。
+
 ## Skills 清單
 
 <!-- generated:skills:start -->
