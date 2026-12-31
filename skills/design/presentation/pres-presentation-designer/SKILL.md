@@ -69,12 +69,12 @@ license: Apache-2.0
 
 ## 執行流程
 
+預設唯讀，在對話中交付結果，不建立工作目錄或中間檔。僅在使用者明確授權後，才將必要成果寫到指定位置。階段與角色只表示分工，不自行委派或重試；沿用上層授權與單一寫入限制。
+
 ### Phase 1：準備
 
 1. 從使用者輸入提取並整理資訊
-2. 建立 `_workspace/` 目錄
-3. 存為 `_workspace/00_input.md`
-4. 確定執行模式（完整製作 / 指定階段）
+2. 只要求大綱時，直接回覆故事結構；完整製作才展開後續階段。
 
 ### Phase 2：故事結構設計（storyteller）
 
@@ -93,8 +93,6 @@ license: Apache-2.0
 - **過去-現在-未來**：回顧 → 現況分析 → 未來規劃
 - **SCQA**：Situation → Complication → Question → Answer
 
-輸出：`_workspace/01_story_structure.md`
-
 ### Phase 3：資訊設計（info-architect）
 
 **目標**：決定每頁的資訊呈現方式與資料視覺化
@@ -104,8 +102,6 @@ license: Apache-2.0
 2. **圖表選擇**：依資料類型選擇最適合的圖表
 3. **資訊層級**：決定每頁的視覺焦點與閱讀順序
 4. **數據呈現**：數字格式化、比較基準、趨勢標示
-
-輸出：`_workspace/02_info_design.md`
 
 ### Phase 4：視覺設計（visual-designer）
 
@@ -117,8 +113,6 @@ license: Apache-2.0
 3. **投影片內容**：以 Markdown 格式輸出每頁的完整內容
 4. **視覺層級**：標題、內文、強調元素的視覺權重
 
-輸出：`_workspace/03_slide_deck.md`（Markdown 格式的完整投影片）
-
 ### Phase 5：講者備稿（presentation-coach）
 
 **目標**：準備講者備稿、時間分配與 Q&A 應對
@@ -129,8 +123,6 @@ license: Apache-2.0
 3. **過場銜接**：頁面之間的口語轉場語
 4. **Q&A 準備**：預測可能問題與建議回答方向
 5. **排練指引**：重點強調、停頓節奏、眼神接觸建議
-
-輸出：`_workspace/04_speaker_notes.md`
 
 ### Phase 6：品質審查（deck-reviewer）
 
@@ -148,8 +140,6 @@ license: Apache-2.0
 - YELLOW（建議修正）：提出建議
 - GREEN（資訊性）：記錄
 
-輸出：`_workspace/05_review_report.md`
-
 ---
 
 ## 執行模式
@@ -162,18 +152,6 @@ license: Apache-2.0
 | 「幫我準備講者備稿」 | **Coach Mode** | Phase 5 |
 
 ---
-
-## 輸出目錄結構
-
-```
-_workspace/
-├── 00_input.md          # 整理後的使用者輸入
-├── 01_story_structure.md # 故事結構與訊息地圖
-├── 02_info_design.md    # 資訊設計與資料視覺化指引
-├── 03_slide_deck.md     # 投影片內容（Markdown 格式）
-├── 04_speaker_notes.md  # 講者備稿、時間分配、Q&A
-└── 05_review_report.md  # 審查報告
-```
 
 ## 延伸技能
 

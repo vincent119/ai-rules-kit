@@ -77,35 +77,35 @@ license: Apache-2.0
 
 ## 執行流程
 
+預設唯讀，在對話中交付結果，不建立工作目錄或中間檔。僅在使用者明確授權後，才將必要成果寫到指定位置。階段與角色只表示分工，不自行委派或重試；沿用上層授權與單一寫入限制。
+
 ### Phase 1：準備
 
 1. 從使用者輸入提取資訊
-2. 建立 `_workspace/` 目錄
-3. 存為 `_workspace/00_input.md`
-4. 若提供現有檔案，複製到 `_workspace/` 並跳過對應階段
-5. 根據請求範圍決定執行模式
+2. 在授權範圍內引用現有設定，不複製原檔。僅要求設計時回覆方案，不部署或改動設定。
+3. 根據請求範圍決定執行模式。
 
 ### Phase 2：團隊執行
 
 | 順序 | 任務 | 負責角色 | 相依 | 產出 |
 |------|------|---------|------|------|
-| 1 | Pipeline 設計 | pipeline-designer | 無 | `_workspace/01_pipeline_design.md` |
-| 2a | 基礎設施設定 | infra-engineer | Task 1 | `_workspace/02_pipeline_config/`（YAML 檔） |
-| 2b | 安全掃描設計 | security-scanner | Task 1 | `_workspace/04_security_scan.md` |
-| 3 | 監控設計 | monitoring-specialist | Tasks 1, 2a | `_workspace/03_monitoring.md` |
-| 4 | Pipeline 審查 | pipeline-reviewer | Tasks 2a, 2b, 3 | `_workspace/05_review_report.md` |
+| 1 | Pipeline 設計 | pipeline-designer | 無 | 設計文件 |
+| 2a | 基礎設施設定 | infra-engineer | Task 1 | YAML 設定 |
+| 2b | 安全掃描設計 | security-scanner | Task 1 | 安全掃描 |
+| 3 | 監控設計 | monitoring-specialist | Tasks 1, 2a | 監控設計 |
+| 4 | Pipeline 審查 | pipeline-reviewer | Tasks 2a, 2b, 3 | 審查報告 |
 
-Task 2a（基礎設施）與 2b（安全）**並行執行**。
+Task 2a（基礎設施）與 2b（安全）僅在授權且無相依時可並行。
 
 **角色間資訊傳遞：**
 - pipeline-designer → 將階段需求傳給 infra-engineer、掃描位置傳給 security-scanner、部署策略傳給 monitoring-specialist
 - infra-engineer → 將 Log/Metric 點傳給 monitoring-specialist、映像/依賴路徑傳給 security-scanner
 - security-scanner → 將安全告警規則傳給 monitoring-specialist
-- pipeline-reviewer 交叉驗證所有產出，發現 🔴 必修問題時要求修正（最多 2 輪）
+- pipeline-reviewer 交叉驗證所有產出，發現 🔴 必修問題時列出反例並停止
 
 ### Phase 3：整合與最終產出
 
-1. 驗證 `_workspace/` 中的所有檔案
+1. 核對本次設計及 YAML 內容
 2. 確認審查報告中的 🔴 必修項目已全部處理
 3. 向使用者報告最終摘要
 
@@ -153,21 +153,6 @@ Task 2a（基礎設施）與 2b（安全）**並行執行**。
 
 ---
 
-## 輸出目錄結構
-
-```
-_workspace/
-├── 00_input.md              # 整理後的使用者輸入
-├── 01_pipeline_design.md    # Pipeline 設計文件
-├── 02_pipeline_config/      # Pipeline 設定檔（YAML）
-│   ├── .github/workflows/   # GitHub Actions
-│   ├── .gitlab-ci.yml       # GitLab CI
-│   └── Dockerfile
-├── 03_monitoring.md         # 監控設計文件
-├── 04_security_scan.md      # 安全掃描設定
-└── 05_review_report.md      # Pipeline 審查報告
-```
-
 ## 延伸技能
 
 | 技能 | 目標角色 | 功能 |
@@ -181,5 +166,5 @@ _workspace/
 |---------|------|
 | 未指定 CI/CD 工具 | 預設使用 GitHub Actions |
 | 未指定部署目標 | Docker Container 通用設定 |
-| 現有 YAML 解析失敗 | 手動分析並建立新設定檔 |
-| 🔴 審查問題 | 要求相關角色修正 → 重工 → 重新驗證（最多 2 輪） |
+| 現有 YAML 解析失敗 | 僅回報解析錯誤及修正建議，保留原檔。取得明確寫入授權後才可在指定位置建立新設定檔。 |
+| 🔴 審查問題 | 停止並回報，另核授權後才修正及重驗 |
