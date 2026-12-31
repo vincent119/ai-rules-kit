@@ -111,11 +111,24 @@ flowchart LR
 
 ## Engineering Mode
 
-用同一個技能處理既有 SDD 任務。以下是含本技能的原始碼版本用法，已發布的 1.5.0 不含此技能。在目標專案根目錄選裝，將路徑換成可信來源的實際位置。
+### Profiles 選裝組合
+
+在目標專案根目錄選一組預覽。確認落點後移除 `--dry-run` 安裝；若要安裝到使用者層級，預覽和安裝都加上 `--global`。組合名稱只供閱讀，請將完整 ID 清單傳給 `--skills`。選裝不會啟動任務或授權委派。
 
 ```bash
-node /path/to/ai-rules-kit/cli/install.js --codex --skills engineering/agent-development/engineering-mode
+# core：單裝 Engineering Mode
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode" --dry-run
+
+# go：加上 Go 進階測試及 API 設計
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode,programming/go/go-testing-advanced,programming/go/go-api-design" --dry-run
+
+# sre：加上根因分析及事故復盤
+npx --yes @vincent119/ai-rules-kit --codex --skills "engineering/agent-development/engineering-mode,infrastructure/sre/sre-rca-methodology,infrastructure/sre/sre-incident-postmortem" --dry-run
 ```
+
+Codex 保留目錄層級。改用 `--copilot`、`--kiro` 或 `--antigravity` 時，安裝器會將完整 ID 轉成扁平目錄名。Cursor 與 Claude Code 不支援此安裝器的 Skills 選裝，會警告並略過。既有舊 ID 仍可使用；只給 `--skills` 而不列 ID 會安裝全部技能。
+
+### 叫用方式
 
 工具發現技能後，在對話中指定規格相對目錄及完整任務 ID。以下為各自獨立的示例，假設已獲准讀取 `docs-guide`。
 
@@ -127,7 +140,17 @@ node /path/to/ai-rules-kit/cli/install.js --codex --skills engineering/agent-dev
 
 也可用自然語言指定相同內容。預期回報包含模式、對應的驗收條件、實際差異、證據、未驗項及下一步。詳見[入口與範例](skills/engineering/agent-development/engineering-mode/SKILL.md)。
 
+局部修訂建議 Lite。若要先確認規格再依結論檢查實作，建議循序 Standard。複雜任務有兩個獨立唯讀問題且已有同類效益證據時，可推薦平行 Standard。兩者都只填 `Standard`，建議不會啟動委派。
+
+例如 `$engineering-mode docs-guide T01 Standard`，授權執行 T01 及本輪原生委派，允許 PM 核對文件授權、Developer 同時核對同版技能落點，彙整後由獨立 QA 驗收。限唯讀，不授權修改或重試。若證據矛盾未解就停止，不能以多數決放行。
+
 Lite 由單一執行者處理，不要求另裝技能。叫用或選模式不代表授權執行或委派。非法模式會停止。Standard 需要宿主支援原生委派、可核實的不同身分與單一寫入者，缺授權或回執時停寫，不自動降級。兩種模式沿用原驗收等級，技能本身不提供隔離、寫入鎖或發布權限。
+
+### 專案驗證與防復發
+
+例如「`$engineering-mode parser T02` 只列出這次修復需要的測試、Lint 和 Build，先不執行」。技能會依專案規範及指令定義說明選取理由。取得授權後先驗受影響測試，再補必要回歸。沒有相關影響時可略過完整建置或效能測試，但專案強制項目與明確要求仍須保留。
+
+修復前後使用同一反例，核對實際命中與斷言。重複問題優先補測，已有等效規則就引用；規則衝突或疑似過時時，依[專案驗證指引](skills/engineering/agent-development/engineering-mode/references/verification.md)處理，不自動改規則。
 
 ## Skills 清單
 
@@ -242,7 +265,7 @@ Lite 由單一執行者處理，不要求另裝技能。叫用或選模式不代
 在目標專案安裝：
 
 ```bash
-npx --yes @vincent119/ai-rules-kit@1.5.0 --codex --skills productivity/knowledge-wiki
+npx --yes @vincent119/ai-rules-kit --codex --skills productivity/knowledge-wiki
 ```
 
 Codex 專案安裝位置為 `.codex/skills/productivity/knowledge-wiki/`。安裝完成後，向 agent 指定 Wiki 根目錄與操作，例如：

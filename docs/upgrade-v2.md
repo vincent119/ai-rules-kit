@@ -1,6 +1,22 @@
-# 從 v1.x 升級至 v2.0.1
+# 升級至 AI Rules Kit v2.3.0
 
-先在一個專案試行。記下原版本、工作目錄、工具旗標、安裝層級和選取清單。將自訂規則、技能、入口、舊設定及腳本備份到安裝目標之外。使用者層與專案層要分開處理。平台與模型限制見[發布說明](releases/v2.0.1.md)。
+## 從 v2.0.1 或其他較早的 v2 版本升級
+
+可直接升級，沿用原有工具、層級與技能 ID。若只安裝規則，無須為取得技能更新而改成全裝。若曾使用 v1.x Hook 且尚未停用，請先完成下方第 1、2 步。
+
+1. 備份目前技能目錄至安裝目標之外，記下原版本與自訂內容。以下以 Codex 專案層為例，請只保留已選用的技能。使用者層請在預覽與安裝時都加上 `--global`。
+
+   ```sh
+   npx --yes @vincent119/ai-rules-kit@2.3.0 --codex --skills engineering/agent-development/engineering-mode,engineering/agent-development/sdd-skill --dry-run
+   ```
+
+2. 若入口或附件內容不同，整批會被拒絕，即使部分新檔尚不存在。比對備份後，只移出確定要替換的檔案。若要保留自訂版，先縮小選取或暫停更新。不要混用新舊入口與附件。
+3. 重複預覽，確認落點與清單後移除 `--dry-run` 安裝。核對 Engineering Mode 的 `SKILL.md`、`references/standard.md` 與 `references/verification.md`。再預覽一次，相同內容應略過。重新載入宿主技能後，先用自然語言要求分析，不授權執行或委派。
+4. 若需回復，依第 4 節處理。安裝器不會清理舊檔，請另外核對新版新增的附件。
+
+## 從 v1.x 升級
+
+先在一個專案試行。記下原版本、工作目錄、工具旗標、安裝層級和選取清單。將自訂規則、技能、入口、舊設定及腳本備份到安裝目標之外。使用者層與專案層要分開處理。平台與模型限制見[發布說明](releases/v2.3.0.md)。
 
 ## 1. 停用舊 Hook
 
@@ -24,7 +40,7 @@
 以下以 Codex 專案層 Go 規則為例，仍會包含必要的共用入口。請在目標專案根目錄執行。
 
 ```sh
-npx --yes @vincent119/ai-rules-kit@2.0.1 --codex --rules --lang go --dry-run
+npx --yes @vincent119/ai-rules-kit@2.3.0 --codex --rules --lang go --dry-run
 ```
 
 - 缺檔會列為建立，相同內容略過。若 `AGENTS.md`、`CLAUDE.md`、技能附件或其他目標內容不同，預檢會整批拒絕，不寫入其他缺檔。
@@ -34,7 +50,7 @@ npx --yes @vincent119/ai-rules-kit@2.0.1 --codex --rules --lang go --dry-run
 預覽無誤後才執行同一命令並移除 `--dry-run`。
 
 ```sh
-npx --yes @vincent119/ai-rules-kit@2.0.1 --codex --rules --lang go
+npx --yes @vincent119/ai-rules-kit@2.3.0 --codex --rules --lang go
 ```
 
 核對落點，再跑一次預覽。相同內容應略過。若需要人工合併自訂內容，保留差異紀錄，之後重裝仍可能遇到衝突。

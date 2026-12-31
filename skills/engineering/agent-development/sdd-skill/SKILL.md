@@ -29,12 +29,19 @@ Discovery -> Requirements -> Design -> Tasks -> Implementation -> Verification -
 
 1. 理解需求：既有專案變更前，先閱讀相關程式碼與既有文件，避免只根據需求想像設計。
 2. 判斷範圍：需求明確且範圍小時建立正式 spec；需求模糊或大型時先建立 draft。
-3. 建立文件：正式 spec 建立 `requirements.md`、`design.md`、`tasks.md`。
+3. 建立文件：正式規格必須依下節直接套用原始範本，禁止只憑技能摘要撰寫。
 4. 等待確認：使用者只要求文件時，停在文件產出。
 5. 進入實作：使用者要求繼續時，依 `tasks.md` 推進並回填狀態。
 6. 驗證完成：執行測試、dry-run、回歸驗證與 `git diff --check`。
 
 建立或更新 spec 後，回覆摘要：關鍵決策、待確認項目、風險、下一步。
+
+## 正式規格建立與交付
+
+1. 先依 `AGENTS.md` 核定位置與檔名。已有規格只更新授權部分，保留舊欄位、命名及歷史證據。新建前確認目的無衝突，核實本技能 `assets/templates` 下的 `requirements.md`、`design.md`、`tasks.md` 均可安全讀取。任一缺失、越界或不可核實即停止，不自行重建。
+2. 直接複製三份原始範本再填寫。預設布局可用本技能的 `scripts/create_spec.js`；自訂布局直接複製到核准位置，專案指定 `task.md` 時將 `tasks.md` 範本以 `task.md` 為目的檔名，不產生第二份、不覆寫。同步調整文件內路徑、恢復指令與引用。
+3. 交付前逐份對照原範本的必要章節、順序、欄位及表格。填妥占位符，不適用須註明原因。核對文件狀態是否符合實際進度及證據，區分整體狀態與各任務狀態。
+4. 逐項核對交叉引用，從需求與驗收情境追至設計、任務及驗證，檢查相依 ID、相對連結、錨點與測試名稱。缺漏或不一致時列出檔案與缺口，修正前不得宣告交付。舊規格僅核對受影響範圍，不強制遷移。
 
 ## Spec 目錄命名
 
@@ -57,7 +64,7 @@ Draft：
 - `name` 使用 kebab-case。
 - 不使用空白與中文資料夾名稱。
 
-可用 script 建立空白文件：
+可用 script 複製範本：
 
 ```bash
 node skills/engineering/agent-development/sdd-skill/scripts/create_spec.js spec Feature add-hooks-installer
@@ -197,7 +204,7 @@ git diff --check
 - draft-discovery.md
 - draft-roadmap.md
 
-這些 templates 是輸出素材，不需要預設讀入 context；建立 spec 時複製後再填寫。
+建立正式規格時前三份原始範本為必用來源；僅查詢既有任務時不必載入。
 
 ## 限制
 
