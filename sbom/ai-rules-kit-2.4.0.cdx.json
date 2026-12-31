@@ -1,0 +1,53 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:c2cbf2bc-e40d-405e-87cf-7b70741e40b8",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-31T07:17:31.293Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "11.21.3"
+      }
+    ],
+    "component": {
+      "bom-ref": "@vincent119/ai-rules-kit@2.4.0",
+      "type": "library",
+      "name": "ai-rules-kit-skill-governance",
+      "version": "2.4.0",
+      "scope": "required",
+      "author": "vincent119",
+      "description": "AI coding rules and skills installer for Copilot, Cursor, Claude Code, Codex, Kiro, Antigravity",
+      "purl": "pkg:npm/%40vincent119/ai-rules-kit@2.4.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/vincent119/ai-rules-kit.git"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "@vincent119/ai-rules-kit@2.4.0",
+      "dependsOn": []
+    }
+  ]
+}
