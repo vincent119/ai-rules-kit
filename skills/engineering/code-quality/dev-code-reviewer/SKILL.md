@@ -73,6 +73,8 @@ license: Apache-2.0
 
 ## 執行流程
 
+預設唯讀，在對話中交付結果，不建立工作目錄或中間檔。僅在使用者明確授權後，才將必要成果寫到指定位置。階段與角色只表示分工，不自行委派或重試；沿用上層授權與單一寫入限制。
+
 ### Phase 1：準備
 
 1. 從使用者輸入提取：
@@ -82,32 +84,30 @@ license: Apache-2.0
    - **背景資訊**：PR 描述、相關 Issue、變更原因
    - **風格指南**：團隊特定規範
 
-2. 建立 `_workspace/` 目錄
-3. 整理輸入存為 `_workspace/00_input.md`
-4. 識別目標程式碼，確定審查範圍
-5. 根據請求範圍決定**執行模式**
+2. 在對話中整理審查範圍與目標程式碼。
+3. 根據請求範圍決定執行模式。
 
 ### Phase 2：審查執行
 
 | 順序 | 任務 | 負責領域 | 相依 | 產出 |
 |------|------|---------|------|------|
-| 1a | 風格審查 | style-inspector | 無 | `_workspace/01_style_review.md` |
-| 1b | 安全性審查 | security-analyst | 無 | `_workspace/02_security_review.md` |
-| 1c | 效能審查 | performance-analyst | 無 | `_workspace/03_performance_review.md` |
-| 1d | 架構審查 | architecture-reviewer | 無 | `_workspace/04_architecture_review.md` |
-| 2 | 綜合報告 | review-synthesizer | 1a-1d | `_workspace/05_review_summary.md` |
+| 1a | 風格審查 | style-inspector | 無 | 風格發現 |
+| 1b | 安全性審查 | security-analyst | 無 | 安全發現 |
+| 1c | 效能審查 | performance-analyst | 無 | 效能發現 |
+| 1d | 架構審查 | architecture-reviewer | 無 | 架構發現 |
+| 2 | 綜合報告 | review-synthesizer | 1a-1d | 綜合報告 |
 
-任務 1a-1d **全部並行執行**。
+依選定範圍逐項檢查，獨立部分僅在上層核准後可並行。
 
 **領域間資訊傳遞：**
-- style-inspector → 將注釋中的敏感資訊傳給 security-analyst，複雜函式清單傳給 performance-analyst
+- style-inspector → 將敏感資訊的位置與去敏摘要提供給 security-analyst，複雜函式清單傳給 performance-analyst
 - security-analyst → 將安全措施的效能影響傳給 performance-analyst，認證架構傳給 architecture-reviewer
 - performance-analyst → 將結構性瓶頸傳給 architecture-reviewer
 - review-synthesizer 整合所有審查，發現跨領域衝突時向相關分析師請求補充分析
 
 ### Phase 3：整合與最終產出
 
-1. 驗證 `_workspace/` 中的所有審查報告
+1. 核對本次各領域的審查發現與證據
 2. 確定最終裁決（Approve / Request Changes / Reject）
 3. 向使用者報告最終摘要
 

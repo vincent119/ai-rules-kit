@@ -130,15 +130,19 @@ Codex 保留目錄層級。改用 `--copilot`、`--kiro` 或 `--antigravity` 時
 
 ### 叫用方式
 
-工具發現技能後，在對話中指定規格相對目錄及完整任務 ID。以下為各自獨立的示例，假設已獲准讀取 `docs-guide`。
+工具發現技能後，可描述目標或指定規格相對目錄及完整任務 ID。以下為各自獨立的示例，假設已獲准讀取 `docs-guide`。
 
 |用途|對話範例|
 |---|---|
+|只要建議| `$engineering-mode 請分析 Go 測試缺口，先不要執行。` |
+|不手填 ID| `$engineering-mode 請在 docs-guide 找出修正 README 重複主標題的任務，列出範圍讓我確認後執行。` |
 |只核對任務| `$engineering-mode docs-guide T01` |
 |預設 Lite| `$engineering-mode docs-guide T01` 授權執行 T01，只修正 README.md 的重複主標題並驗證。|
 |明選 Standard| `$engineering-mode docs-guide T01 Standard` 授權執行 T01，只修正 README.md 的重複主標題並驗證，並授權本輪原生委派 Developer 與獨立 QA。|
 
-也可用自然語言指定相同內容。預期回報包含模式、對應的驗收條件、實際差異、證據、未驗項及下一步。詳見[入口與範例](skills/engineering/agent-development/engineering-mode/SKILL.md)。
+只在授權範圍內找任務。唯一匹配經確認及授權後直接執行，多筆先選擇，零筆只建議另行授權建立 SDD 任務。若無法讀取規格，先停止並說明缺口。可一次核准同輪範圍及驗證，委派須另外明示，範圍變更或高風險動作另核。
+
+預期回報包含模式、對應的驗收條件、實際差異、證據、未驗項及下一步。詳見[入口與範例](skills/engineering/agent-development/engineering-mode/SKILL.md)。
 
 局部修訂建議 Lite。若要先確認規格再依結論檢查實作，建議循序 Standard。複雜任務有兩個獨立唯讀問題且已有同類效益證據時，可推薦平行 Standard。兩者都只填 `Standard`，建議不會啟動委派。
 

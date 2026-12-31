@@ -7,10 +7,10 @@ const root = path.resolve(__dirname, '../skills/engineering/agent-development/en
 const entry = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 const guide = fs.readFileSync(path.join(root, 'references/standard.md'), 'utf8');
 
-test('模式推薦保留手選、無 ID 限制及 Lite 按需載入', () => {
+test('模式推薦保留手選、純分析限制及 Lite 按需載入', () => {
   assert.match(entry, /簡單任務建議 Lite.*建議不改變明選或預設值/);
   assert.match(entry, /依賴前一步.*循序 Standard.*互不依賴.*效益證據.*平行 Standard/);
-  assert.match(entry, /無任務 ID.*不載入附件.*不委派/);
+  assert.match(entry, /只要求分析.*不載入附件.*不委派/);
   assert.match(entry, /單人執行與自測，不讀取 Standard 附件/);
 });
 
@@ -47,4 +47,27 @@ test('Wiki 選裝使用完整技能 ID 且不釘選版本', () => {
   const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
   assert.match(readme, /^npx --yes @vincent119\/ai-rules-kit --codex --skills productivity\/knowledge-wiki$/m);
   assert.doesNotMatch(readme, /ai-rules-kit@\S+ .*--skills productivity\/knowledge-wiki/);
+});
+
+test('自然語言查找限已授權範圍，三種結果分流且錯 ID 不回退', () => {
+  assert.match(entry, /已授權.*索引.*不擴大/);
+  assert.match(entry, /唯一匹配.*完整 ID.*確認.*直接執行/);
+  assert.match(entry, /多筆.*選擇.*不代選/);
+  assert.match(entry, /零筆.*建議.*SDD.*不自動建立/);
+  assert.match(entry, /無權讀取.*BLOCKED.*零筆/);
+  assert.match(entry, /顯式 ID.*錯誤.*不回退/);
+});
+
+test('確認範圍可同輪沿用，變更不沿用，手選與受控動作獨立', () => {
+  assert.match(entry, /一次確認.*執行.*委派.*不重問/);
+  assert.match(entry, /版本.*漂移.*停止.*重新/);
+  assert.match(entry, /提權.*高風險.*Git.*發布.*明確授權/);
+  assert.match(entry, /先遵守使用者明選與排除/);
+  assert.match(entry, /必要項.*不自動安裝/);
+});
+
+test('按需載入先核循環再去重，成本資料不取代必要命中', () => {
+  assert.match(entry, /先查當前相依路徑.*循環.*各讀一次/);
+  assert.match(entry, /必要內容命中率.*100%.*重複讀取.*無關附件.*0 次/);
+  assert.match(entry, /Token 僅供參考/);
 });

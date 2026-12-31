@@ -73,6 +73,8 @@ license: Apache-2.0
 
 ## 執行流程
 
+預設唯讀，在對話中交付結果，不建立工作目錄或中間檔。僅在使用者明確授權後，才將必要成果寫到指定位置。階段與角色只表示分工，不自行委派或重試；沿用上層授權與單一寫入限制。
+
 ### Phase 1：資訊收集
 
 從使用者輸入中提取並整理：
@@ -81,7 +83,7 @@ license: Apache-2.0
 - **影響資訊**（選填）：受影響用戶數、服務、持續時間
 - **已採取行動**（選填）：已執行的緊急措施
 
-建立 `_workspace/` 目錄，將整理後的輸入存為 `_workspace/00_input.md`。
+只在對話中整理去敏後的事故事實，不保存原始輸入。只問根因時優先使用 sre-rca-methodology 的分析方法；已有根因分析時引用其證據，復盤聚焦影響、時間軸與改善。
 
 ### Phase 2：時間軸重建
 
@@ -93,8 +95,6 @@ license: Apache-2.0
 3. 識別資訊缺口，標記需進一步調查的項目
 4. 標記關鍵轉折點（事故開始、偵測、升級、緩解、恢復）
 5. 計算 MTTD（平均偵測時間）與 MTTR（平均恢復時間）
-
-輸出：`_workspace/01_timeline.md`
 
 格式：
 ```
@@ -136,8 +136,6 @@ license: Apache-2.0
 - Blameless：聚焦「系統為何允許這件事發生」
 - 為每個原因標明證據等級（Confirmed / Estimated / Unconfirmed）
 
-輸出：`_workspace/02_root_cause.md`
-
 ### Phase 4：影響評估
 
 **目標**：量化事故的業務影響
@@ -153,8 +151,6 @@ license: Apache-2.0
 - 優先使用量化數據；資料不足時說明估算依據並標記為 Estimated
 - 區分直接影響與間接影響（漣漪效應）
 - 提供最佳/預期/最差三種情境
-
-輸出：`_workspace/03_impact_assessment.md`
 
 ### Phase 5：改善規劃
 
@@ -172,8 +168,6 @@ license: Apache-2.0
 - 每個措施遵循 SMART 原則
 - 縱深防禦：在預防、偵測、應對、恢復各層面布置措施
 
-輸出：`_workspace/04_remediation_plan.md`
-
 ### Phase 6：報告審查
 
 **目標**：交叉驗證各階段一致性，確保報告品質
@@ -186,19 +180,15 @@ license: Apache-2.0
 - 可執行性：所有行動項目是否符合 SMART 原則？
 
 發現問題時：
-- RED（必須修正）：立即要求修正，最多重新驗證 2 次
+- RED（必須修正）：列出反例並停止，另核授權後才修正及重驗
 - YELLOW（建議修正）：提出建議
 - GREEN（資訊性）：記錄但不阻擋
-
-輸出：`_workspace/05_review_report.md`
 
 ### Phase 7：整合報告產出
 
 所有驗證通過後，整合所有分析產出完整的 Postmortem 報告。
 
 輸出格式參考 `sre-documentation-generation` 技能的 `POST-MORTEM.template.md` 範本，確保與團隊既有文件格式一致。
-
-輸出：`_workspace/postmortem_report.md`
 
 格式：
 ```
@@ -215,19 +205,6 @@ license: Apache-2.0
 ```
 
 ---
-
-## 輸出目錄結構
-
-```
-_workspace/
-├── 00_input.md              # 整理後的使用者輸入
-├── 01_timeline.md           # 事故時間軸
-├── 02_root_cause.md         # 根因分析
-├── 03_impact_assessment.md  # 影響評估
-├── 04_remediation_plan.md   # 改善計畫
-├── 05_review_report.md      # 審查報告
-└── postmortem_report.md     # 完整 Postmortem 報告
-```
 
 ## 錯誤處理
 
