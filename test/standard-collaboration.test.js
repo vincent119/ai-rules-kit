@@ -29,3 +29,22 @@ test('暫時性唯讀失敗須重新授權，禁止重播或自行降級', () =>
   assert.match(guide, /暫時性唯讀失敗.*預設零次.*至多一次.*停止.*明確獲准.*不重播寫入/);
   assert.match(guide, /使用者同意後可另開 Lite.*獨立性不變/);
 });
+
+test('入口與附件均禁止唯讀退件自動取得寫入權', () => {
+  for (const doc of [entry, guide]) {
+    assert.match(doc, /唯讀退件.*ISSUES.*反例.*停止.*退件不授權修改/);
+    assert.doesNotMatch(doc, /保留原判並退回 Developer/);
+  }
+});
+
+test('Standard 退修須先停驗並核實新輪授權，缺一不得重派', () => {
+  for (const doc of [entry, guide]) {
+    assert.match(doc, /QA 已停驗.*修改範圍.*新輪執行及委派授權均有效.*才可.*唯一寫入權.*缺一不得重派/);
+  }
+});
+
+test('Wiki 選裝使用完整技能 ID 且不釘選版本', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
+  assert.match(readme, /^npx --yes @vincent119\/ai-rules-kit --codex --skills productivity\/knowledge-wiki$/m);
+  assert.doesNotMatch(readme, /ai-rules-kit@\S+ .*--skills productivity\/knowledge-wiki/);
+});

@@ -265,7 +265,7 @@ Lite 由單一執行者處理，不要求另裝技能。叫用或選模式不代
 在目標專案安裝：
 
 ```bash
-npx --yes @vincent119/ai-rules-kit@1.5.0 --codex --skills productivity/knowledge-wiki
+npx --yes @vincent119/ai-rules-kit --codex --skills productivity/knowledge-wiki
 ```
 
 Codex 專案安裝位置為 `.codex/skills/productivity/knowledge-wiki/`。安裝完成後，向 agent 指定 Wiki 根目錄與操作，例如：
